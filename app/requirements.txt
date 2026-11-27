@@ -1,0 +1,12 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+python-multipart==0.0.20
+jinja2==3.1.5
+mediapipe==0.10.14
+opencv-contrib-python<4.11
+numpy<2
+pandas<3
+matplotlib
+japanize-matplotlib
+setuptools<81
+dtw-python
