@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分析結果</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f0f2f5; color: #333; margin: 0; padding: 2em; }
+        .container { max-width: 900px; margin: auto; }
+        .card { background: white; padding: 1.5rem 2rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        h1, h2, h3 { color: #4a4a4a; }
+        h1 { text-align: center; margin-bottom: 0.5rem; }
+        .overall-score { text-align: center; margin-bottom: 2rem; }
+        .score-display { font-size: 4rem; font-weight: bold; color: #007bff; line-height: 1; }
+        .rank { font-size: 2rem; font-weight: bold; color: #ffc107; margin: 0.5rem 0; }
+        .comment { font-size: 1.2rem; color: #555; }
+        .analysis-section { border-top: 1px solid #e0e0e0; padding-top: 1.5rem; margin-top: 1.5rem; }
+        .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+        img, video { max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .score-item { font-size: 1.1rem; }
+        .score-item b { font-size: 1.5rem; color: #007bff; }
+        .error-comment { color: #dc3545; white-space: pre-wrap; }
+        .back-link { display: block; text-align: center; margin-top: 2rem; }
+        a { color: #007bff; text-decoration: none; font-weight: bold; font-size: 1.2rem; }
+        a:hover { text-decoration: underline; }
+        @media (max-width: 768px) { .analysis-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>分析結果</h1>
+            <div class="overall-score">
+                <div class="score-display">{{ total_score }}<small>点</small></div>
+                <div class="rank">ランク {{ rank }}</div>
+                <p class="comment">{{ rank_comment }}</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>骨格描画ビデオ</h2>
+            <video width="100%" controls>
+                <source src="{{ annotated_video_url }}" type="video/mp4">
+                お使いのブラウザはビデオタグをサポートしていません。
+            </video>
+        </div>
+
+        <div class="card">
+            <h2>a. 腰の軌道比較</h2>
+            {% if graphs.trajectory_graph_url %}
+                <div class="analysis-grid">
+                    <div>
+                        <p class="score-item">軌道スコア: <b>{{ scores.trajectory_score | round(1) }}</b> 点</p>
+                        <p>お手本との軌道のズレを評価しました。</p>
+                    </div>
+                    <div>
+                        <img src="{{ graphs.trajectory_graph_url }}" alt="軌道比較グラフ">
+                    </div>
+                </div>
+            {% else %}
+                 <p class="error-comment">軌道比較グラフを生成できませんでした。</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>b. 倒立時の姿勢</h2>
+            {% if graphs.handstand_graph_url %}
+                <div class="analysis-grid">
+                    <div>
+                        <p class="score-item">倒立スコア: <b>{{ scores.handstand_score | round(1) }}</b> 点</p>
+                        <p>{{ comments.handstand_comment }}</p>
+                    </div>
+                    <div>
+                        <img src="{{ graphs.handstand_graph_url }}" alt="倒立時の姿勢グラフ">
+                    </div>
+                </div>
+            {% else %}
+                 <div>
+                    <p class="score-item">倒立スコア: <b>{{ scores.handstand_score | round(1) }}</b> 点</p>
+                    <p class="error-comment">{{ comments.handstand_comment }}</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="card">
+            <h2>c. 股関節の角度比較</h2>
+            {% if graphs.hip_angle_graph_url %}
+                <div class="analysis-grid">
+                    <div>
+                        <p class="score-item">角度スコア: <b>{{ scores.hip_angle_score | round(1) }}</b> 点</p>
+                        <p>{{ comments.hip_angle_comment }}</p>
+                    </div>
+                    <div>
+                        <img src="{{ graphs.hip_angle_graph_url }}" alt="股関節の角度比較グラフ">
+                    </div>
+                </div>
+            {% else %}
+                 <div>
+                    <p class="score-item">角度スコア: <b>{{ scores.hip_angle_score | round(1) }}</b> 点</p>
+                    <p class="error-comment">{{ comments.hip_angle_comment }}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <p class="back-link">
+            <a href="/">もう一度試す</a>
+        </p>
+    </div>
+</body>
+</html>

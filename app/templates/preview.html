@@ -1,1 +1,97 @@
-wip
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プレビューとフレーム番号入力</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; margin: 2em; background-color: #f0f2f5; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        h1 { color: #4a4a4a; text-align: center; }
+        video { width: 100%; border-radius: 8px; margin-bottom: 1rem; background-color: #000; }
+        .frame-display { text-align: center; font-size: 1.5rem; font-weight: bold; color: #007bff; background-color: #e9ecef; padding: 0.5rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        form { display: flex; flex-direction: column; gap: 1.2rem; }
+        .form-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 0.5rem; font-weight: bold; }
+        .input-group { display: flex; gap: 0.5rem; }
+        input[type="number"] { flex-grow: 1; padding: 0.8rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+        .set-frame-btn { padding: 0.8rem 1rem; font-size: 0.9rem; color: #fff; background-color: #6c757d; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: background-color 0.2s; }
+        .set-frame-btn:hover { background-color: #5a6268; }
+        .submit-btn { padding: 1rem; font-size: 1.2rem; font-weight: bold; color: white; background-color: #5a67d8; border: none; border-radius: 8px; cursor: pointer; transition: background-color 0.2s; margin-top: 1rem;}
+        .submit-btn:hover { background-color: #434190; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>プレビューとフレーム番号入力</h1>
+        <p>下の動画を再生／一時停止／コマ送りして、評価したい3つの瞬間のフレーム番号を確認し、下のボタンで設定してください。</p>
+        
+        <video id="video-preview" src="{{ video_url }}" controls></video>
+
+        <div class="frame-display">
+            現在のフレーム: <span id="frame-counter">0</span>
+        </div>
+
+        <form action="/analyze/{{ session_id }}" method="post">
+            <div class="form-group">
+                <label for="start_frame">1. 開始時のフレーム番号</label>
+                <div class="input-group">
+                    <input type="number" id="start_frame" name="start_frame" required placeholder="例: 50">
+                    <button type="button" class="set-frame-btn" data-target="start_frame">現在のフレームを設定</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="handstand_frame">2. 倒立時のフレーム番号</label>
+                <div class="input-group">
+                    <input type="number" id="handstand_frame" name="handstand_frame" required placeholder="例: 120">
+                    <button type="button" class="set-frame-btn" data-target="handstand_frame">現在のフレームを設定</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="end_frame">3. 終了時のフレーム番号</label>
+                <div class="input-group">
+                    <input type="number" id="end_frame" name="end_frame" required placeholder="例: 180">
+                    <button type="button" class="set-frame-btn" data-target="end_frame">現在のフレームを設定</button>
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">この内容で解析を実行する</button>
+        </form>
+    </div>
+
+    <script>
+        const video = document.getElementById('video-preview');
+        const frameCounter = document.getElementById('frame-counter');
+        const fps = parseFloat("{{ fps }}") || 30.0;
+
+        function updateFrameCounter() {
+            const frameNumber = Math.floor(video.currentTime * fps);
+            frameCounter.textContent = frameNumber;
+            if (!video.paused) {
+                requestAnimationFrame(updateFrameCounter);
+            }
+        }
+
+        video.addEventListener('play', () => {
+            requestAnimationFrame(updateFrameCounter);
+        });
+        
+        video.addEventListener('seeked', () => {
+             updateFrameCounter();
+        });
+        
+        video.addEventListener('pause', () => {
+             updateFrameCounter();
+        });
+
+        const setFrameButtons = document.querySelectorAll('.set-frame-btn');
+        setFrameButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const currentFrame = Math.floor(video.currentTime * fps);
+                const targetInputId = button.dataset.target;
+                const targetInput = document.getElementById(targetInputId);
+                targetInput.value = currentFrame;
+            });
+        });
+    </script>
+</body>
+</html>
