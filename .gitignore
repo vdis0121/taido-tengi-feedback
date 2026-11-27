@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.env
+app/movie/
+app/uploads/
+app/results/
+*.mp4
+*.mov
+*.MOV
+*.csv
